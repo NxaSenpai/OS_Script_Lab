@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# Group creation
+read -p "Enter group name: " groupname
+
+if getent group "$groupname" > /dev/null; then
+    echo "Group already exists!"
+    exit 1
+fi
+
+sudo groupadd "$groupname"
+
+# User creation
+read -p "Enter username: " username
+
+if getent passwd "$username" > /dev/null; then
+    echo "User already exists!"
+    exit 1
+fi
+
+sudo useradd -m -s /bin/bash -g "$groupname" "$username"
+
+sudo passwd "$username"
+
+# Create directory
+sudo mkdir /$username
+sudo chown $username:$groupname /$username
+sudo chmod 770 /$username
+sudo chmod +t /$username
+
+echo "User setup completed"
